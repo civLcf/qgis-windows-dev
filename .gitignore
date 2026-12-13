@@ -1,0 +1,12 @@
+/.vs/
+/build/
+/deps/
+/downloads/
+/install/
+/logs/*
+!/logs/osgeo4w-packages.csv
+/profiles/
+/tools/
+/src/*
+!/src/QGIS-3.44.16/
+/scripts/*.vcxproj.user

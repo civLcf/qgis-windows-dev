@@ -1,0 +1,18 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "QGIS 3.44.16", "scripts\QgisBuild.vcxproj", "{60A9D487-E9DF-44B7-891C-F3A44799122F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Release|x64 = Release|x64
+		RelWithDebInfo|x64 = RelWithDebInfo|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{60A9D487-E9DF-44B7-891C-F3A44799122F}.Release|x64.ActiveCfg = Release|x64
+		{60A9D487-E9DF-44B7-891C-F3A44799122F}.Release|x64.Build.0 = Release|x64
+		{60A9D487-E9DF-44B7-891C-F3A44799122F}.RelWithDebInfo|x64.ActiveCfg = RelWithDebInfo|x64
+		{60A9D487-E9DF-44B7-891C-F3A44799122F}.RelWithDebInfo|x64.Build.0 = RelWithDebInfo|x64
+	EndGlobalSection
+EndGlobal
