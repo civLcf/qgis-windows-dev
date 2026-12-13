@@ -47,6 +47,12 @@
 
 #define FEED_URL "https://feed.qgis.org/"
 
+namespace
+{
+  // Keep the welcome page focused on recent projects for now.
+  constexpr bool SHOW_WELCOME_SIDEBAR = false;
+}
+
 QgsWelcomePage::QgsWelcomePage( bool skipVersionCheck, QWidget *parent )
   : QWidget( parent )
 {
@@ -83,73 +89,82 @@ QgsWelcomePage::QgsWelcomePage( bool skipVersionCheck, QWidget *parent )
   leftContainer->setLayout( leftLayout );
   mSplitter->addWidget( leftContainer );
 
-  QWidget *rightContainer = new QWidget();
-  QVBoxLayout *rightLayout = new QVBoxLayout;
-  rightLayout->setContentsMargins( 0, 0, 0, 0 );
-
-  if ( !QgsSettings().value( QStringLiteral( "%1/disabled" ).arg( QgsNewsFeedParser::keyForFeed( QStringLiteral( FEED_URL ) ) ), false, QgsSettings::Core ).toBool() )
+  if constexpr ( SHOW_WELCOME_SIDEBAR )
   {
-    mSplitter2 = new QSplitter( Qt::Vertical );
-    rightLayout->addWidget( mSplitter2 );
-    QWidget *newsContainer = new QWidget();
-    QVBoxLayout *newsLayout = new QVBoxLayout();
-    newsLayout->setContentsMargins( 0, 0, 0, 0 );
-    mNewsFeedTitle = new QLabel( QStringLiteral( "<div style='font-size:%1px;font-weight:bold'>%2</div>" ).arg( titleSize ).arg( tr( "News" ) ) );
-    mNewsFeedTitle->setContentsMargins( titleSize / 2, titleSize / 6, 0, 0 );
-    newsLayout->addWidget( mNewsFeedTitle, 0 );
+    QWidget *rightContainer = new QWidget();
+    QVBoxLayout *rightLayout = new QVBoxLayout;
+    rightLayout->setContentsMargins( 0, 0, 0, 0 );
 
-    mNewsFeedParser = new QgsNewsFeedParser( QUrl( QStringLiteral( FEED_URL ) ), QString(), this );
-    mNewsFeedModel = new QgsNewsFeedProxyModel( mNewsFeedParser, this );
-    mNewsFeedListView = new QListView();
-    mNewsFeedListView->setResizeMode( QListView::Adjust );
-    mNewsFeedListView->setModel( mNewsFeedModel );
-    mNewsFeedListView->setVerticalScrollMode( QAbstractItemView::ScrollPerPixel );
-    mNewsDelegate = new QgsNewsItemListItemDelegate( mNewsFeedListView );
-    mNewsFeedListView->setItemDelegate( mNewsDelegate );
-    mNewsFeedListView->setContextMenuPolicy( Qt::CustomContextMenu );
-    mNewsFeedListView->viewport()->installEventFilter( this );
-    connect( mNewsFeedListView, &QAbstractItemView::activated, this, &QgsWelcomePage::newsItemActivated );
-    connect( mNewsFeedListView, &QListView::customContextMenuRequested, this, &QgsWelcomePage::showContextMenuForNews );
-    connect( mNewsFeedParser, &QgsNewsFeedParser::entryDismissed, this, &QgsWelcomePage::updateNewsFeedVisibility );
-    newsLayout->addWidget( mNewsFeedListView, 1 );
-    connect( mNewsFeedParser, &QgsNewsFeedParser::fetched, this, &QgsWelcomePage::updateNewsFeedVisibility );
-    mNewsFeedParser->fetch();
-    newsContainer->setLayout( newsLayout );
-    mSplitter2->addWidget( newsContainer );
+    if ( !QgsSettings().value( QStringLiteral( "%1/disabled" ).arg( QgsNewsFeedParser::keyForFeed( QStringLiteral( FEED_URL ) ) ), false, QgsSettings::Core ).toBool() )
+    {
+      mSplitter2 = new QSplitter( Qt::Vertical );
+      rightLayout->addWidget( mSplitter2 );
+      QWidget *newsContainer = new QWidget();
+      QVBoxLayout *newsLayout = new QVBoxLayout();
+      newsLayout->setContentsMargins( 0, 0, 0, 0 );
+      mNewsFeedTitle = new QLabel( QStringLiteral( "<div style='font-size:%1px;font-weight:bold'>%2</div>" ).arg( titleSize ).arg( tr( "News" ) ) );
+      mNewsFeedTitle->setContentsMargins( titleSize / 2, titleSize / 6, 0, 0 );
+      newsLayout->addWidget( mNewsFeedTitle, 0 );
+
+      mNewsFeedParser = new QgsNewsFeedParser( QUrl( QStringLiteral( FEED_URL ) ), QString(), this );
+      mNewsFeedModel = new QgsNewsFeedProxyModel( mNewsFeedParser, this );
+      mNewsFeedListView = new QListView();
+      mNewsFeedListView->setResizeMode( QListView::Adjust );
+      mNewsFeedListView->setModel( mNewsFeedModel );
+      mNewsFeedListView->setVerticalScrollMode( QAbstractItemView::ScrollPerPixel );
+      mNewsDelegate = new QgsNewsItemListItemDelegate( mNewsFeedListView );
+      mNewsFeedListView->setItemDelegate( mNewsDelegate );
+      mNewsFeedListView->setContextMenuPolicy( Qt::CustomContextMenu );
+      mNewsFeedListView->viewport()->installEventFilter( this );
+      connect( mNewsFeedListView, &QAbstractItemView::activated, this, &QgsWelcomePage::newsItemActivated );
+      connect( mNewsFeedListView, &QListView::customContextMenuRequested, this, &QgsWelcomePage::showContextMenuForNews );
+      connect( mNewsFeedParser, &QgsNewsFeedParser::entryDismissed, this, &QgsWelcomePage::updateNewsFeedVisibility );
+      newsLayout->addWidget( mNewsFeedListView, 1 );
+      connect( mNewsFeedParser, &QgsNewsFeedParser::fetched, this, &QgsWelcomePage::updateNewsFeedVisibility );
+      mNewsFeedParser->fetch();
+      newsContainer->setLayout( newsLayout );
+      mSplitter2->addWidget( newsContainer );
+    }
+
+    QWidget *templateContainer = new QWidget();
+    QVBoxLayout *templateLayout = new QVBoxLayout();
+    templateLayout->setContentsMargins( 0, 0, 0, 0 );
+    QLabel *templatesTitle = new QLabel( QStringLiteral( "<div style='font-size:%1px;font-weight:bold'>%2</div>" ).arg( titleSize ).arg( tr( "Project Templates" ) ) );
+    templatesTitle->setContentsMargins( titleSize / 2, titleSize / 6, 0, 0 );
+    templateLayout->addWidget( templatesTitle, 0 );
+
+    mTemplateProjectsModel = new QgsTemplateProjectsModel( this );
+    mTemplateProjectsListView = new QListView();
+    mTemplateProjectsListView->setResizeMode( QListView::Adjust );
+    mTemplateProjectsListView->setModel( mTemplateProjectsModel );
+    mTemplateProjectsListView->setVerticalScrollMode( QAbstractItemView::ScrollPerPixel );
+    QgsProjectListItemDelegate *templateProjectsDelegate = new QgsProjectListItemDelegate( mTemplateProjectsListView );
+    templateProjectsDelegate->setShowPath( false );
+    mTemplateProjectsListView->setItemDelegate( templateProjectsDelegate );
+    mTemplateProjectsListView->setContextMenuPolicy( Qt::CustomContextMenu );
+    connect( mTemplateProjectsListView, &QListView::customContextMenuRequested, this, &QgsWelcomePage::showContextMenuForTemplates );
+    templateLayout->addWidget( mTemplateProjectsListView, 1 );
+    templateContainer->setLayout( templateLayout );
+    if ( mSplitter2 )
+    {
+      mSplitter2->addWidget( templateContainer );
+    }
+    else
+    {
+      rightLayout->addWidget( templateContainer );
+    }
+
+    rightContainer->setLayout( rightLayout );
+    mSplitter->addWidget( rightContainer );
+    mSplitter->setStretchFactor( 0, 4 );
+    mSplitter->setStretchFactor( 1, 6 );
+
+    connect( mTemplateProjectsListView, &QAbstractItemView::activated, this, &QgsWelcomePage::templateProjectItemActivated );
+
+    mSplitter->restoreState( settings.value( QStringLiteral( "Windows/WelcomePage/SplitState" ), QVariant(), QgsSettings::App ).toByteArray() );
+    if ( mSplitter2 )
+      mSplitter2->restoreState( settings.value( QStringLiteral( "Windows/WelcomePage/SplitState2" ), QVariant(), QgsSettings::App ).toByteArray() );
   }
-
-  QWidget *templateContainer = new QWidget();
-  QVBoxLayout *templateLayout = new QVBoxLayout();
-  templateLayout->setContentsMargins( 0, 0, 0, 0 );
-  QLabel *templatesTitle = new QLabel( QStringLiteral( "<div style='font-size:%1px;font-weight:bold'>%2</div>" ).arg( titleSize ).arg( tr( "Project Templates" ) ) );
-  templatesTitle->setContentsMargins( titleSize / 2, titleSize / 6, 0, 0 );
-  templateLayout->addWidget( templatesTitle, 0 );
-
-  mTemplateProjectsModel = new QgsTemplateProjectsModel( this );
-  mTemplateProjectsListView = new QListView();
-  mTemplateProjectsListView->setResizeMode( QListView::Adjust );
-  mTemplateProjectsListView->setModel( mTemplateProjectsModel );
-  mTemplateProjectsListView->setVerticalScrollMode( QAbstractItemView::ScrollPerPixel );
-  QgsProjectListItemDelegate *templateProjectsDelegate = new QgsProjectListItemDelegate( mTemplateProjectsListView );
-  templateProjectsDelegate->setShowPath( false );
-  mTemplateProjectsListView->setItemDelegate( templateProjectsDelegate );
-  mTemplateProjectsListView->setContextMenuPolicy( Qt::CustomContextMenu );
-  connect( mTemplateProjectsListView, &QListView::customContextMenuRequested, this, &QgsWelcomePage::showContextMenuForTemplates );
-  templateLayout->addWidget( mTemplateProjectsListView, 1 );
-  templateContainer->setLayout( templateLayout );
-  if ( mSplitter2 )
-  {
-    mSplitter2->addWidget( templateContainer );
-  }
-  else
-  {
-    rightLayout->addWidget( templateContainer );
-  }
-
-  rightContainer->setLayout( rightLayout );
-  mSplitter->addWidget( rightContainer );
-  mSplitter->setStretchFactor( 0, 4 );
-  mSplitter->setStretchFactor( 1, 6 );
 
   mVersionInformation = new QTextBrowser;
   mVersionInformation->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Maximum );
@@ -171,22 +186,20 @@ QgsWelcomePage::QgsWelcomePage( bool skipVersionCheck, QWidget *parent )
     mVersionInfo->checkVersion();
   }
 
-  mSplitter->restoreState( settings.value( QStringLiteral( "Windows/WelcomePage/SplitState" ), QVariant(), QgsSettings::App ).toByteArray() );
-  if ( mSplitter2 )
-    mSplitter2->restoreState( settings.value( QStringLiteral( "Windows/WelcomePage/SplitState2" ), QVariant(), QgsSettings::App ).toByteArray() );
-
   connect( mRecentProjectsListView, &QAbstractItemView::activated, this, &QgsWelcomePage::recentProjectItemActivated );
-  connect( mTemplateProjectsListView, &QAbstractItemView::activated, this, &QgsWelcomePage::templateProjectItemActivated );
 
   updateNewsFeedVisibility();
 }
 
 QgsWelcomePage::~QgsWelcomePage()
 {
-  QgsSettings settings;
-  settings.setValue( QStringLiteral( "Windows/WelcomePage/SplitState" ), mSplitter->saveState(), QgsSettings::App );
-  if ( mSplitter2 && mNewsFeedTitle->isVisible() )
-    settings.setValue( QStringLiteral( "Windows/WelcomePage/SplitState2" ), mSplitter2->saveState(), QgsSettings::App );
+  if constexpr ( SHOW_WELCOME_SIDEBAR )
+  {
+    QgsSettings settings;
+    settings.setValue( QStringLiteral( "Windows/WelcomePage/SplitState" ), mSplitter->saveState(), QgsSettings::App );
+    if ( mSplitter2 && mNewsFeedTitle->isVisible() )
+      settings.setValue( QStringLiteral( "Windows/WelcomePage/SplitState2" ), mSplitter2->saveState(), QgsSettings::App );
+  }
 
   delete mVersionInfo;
 }
@@ -438,7 +451,7 @@ void QgsWelcomePage::updateNewsFeedVisibility()
 
 bool QgsWelcomePage::eventFilter( QObject *obj, QEvent *event )
 {
-  if ( obj == mNewsFeedListView->viewport() && event->type() == QEvent::MouseButtonRelease )
+  if ( mNewsFeedListView && obj == mNewsFeedListView->viewport() && event->type() == QEvent::MouseButtonRelease )
   {
     QMouseEvent *mouseEvent = qgis::down_cast<QMouseEvent *>( event );
     if ( mouseEvent->button() == Qt::LeftButton )
