@@ -61798,6 +61798,11 @@ Please cancel these tasks and retry.</source>
         <translation>退出QGIS</translation>
     </message>
     <message>
+        <location filename="../src/app/qgisapp.cpp"/>
+        <source>Exit %1</source>
+        <translation>退出%1</translation>
+    </message>
+    <message>
         <location filename="../src/app/qgisapp.cpp" line="15926"/>
         <source>Do you really want to quit QGIS?</source>
         <translation>真的要退出QGIS吗？</translation>
@@ -62930,6 +62935,11 @@ Please cancel these tasks and retry.</source>
         <location filename="../src/ui/qgsabout.ui"/>
         <source>About QGIS</source>
         <translation>关于QGIS</translation>
+    </message>
+    <message>
+        <location filename="../src/app/qgsabout.cpp"/>
+        <source>About %1</source>
+        <translation>关于%1</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsabout.ui"/>

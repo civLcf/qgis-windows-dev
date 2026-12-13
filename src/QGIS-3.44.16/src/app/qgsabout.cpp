@@ -24,6 +24,7 @@
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QFile>
+#include <QGuiApplication>
 #include <QTextStream>
 #include <QImageReader>
 #include <QSqlDatabase>
@@ -43,6 +44,10 @@ QgsAbout::QgsAbout( QWidget *parent )
   : QgsOptionsDialogBase( QStringLiteral( "about" ), parent, kAboutWindowFlags )
 {
   setupUi( this );
+  setWindowTitle( tr( "About %1" ).arg( QGuiApplication::applicationDisplayName() ) );
+  const QPixmap brandBanner( QgsApplication::iconsPath() + QStringLiteral( "pipeline-about.png" ) );
+  if ( !brandBanner.isNull() )
+    qgisIcon->setPixmap( brandBanner );
   connect( btnQgisUser, &QPushButton::clicked, this, &QgsAbout::btnQgisUser_clicked );
   connect( btnQgisHome, &QPushButton::clicked, this, &QgsAbout::btnQgisHome_clicked );
   connect( btnCopyToClipboard, &QPushButton::clicked, this, &QgsAbout::btnCopyToClipboard_clicked );

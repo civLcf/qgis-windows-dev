@@ -1044,6 +1044,7 @@ int main( int argc, char *argv[] )
   // But we need the Qt Application to be created to be able to display the
   // profile selection dialog if needed
   QgsApplication myApp( argc, argv, myUseGuiFlag, QString(), QStringLiteral( "desktop" ) );
+  QGuiApplication::setApplicationDisplayName( QStringLiteral( "管网地理信息系统" ) );
 
   // Preload the translation. The GUI is not yet initilaized, so only
   // the profile selection dialog will be translated with the system locale, or
@@ -1141,7 +1142,7 @@ int main( int argc, char *argv[] )
     // Priority of translation is:
     //  - command line
     //  - user specified in options dialog (with group checked on)
-    //  - system locale
+    //  - Simplified Chinese desktop default
     //
     //  When specifying from the command line it will change the user
     //  specified user locale
@@ -1154,7 +1155,7 @@ int main( int argc, char *argv[] )
     {
       if ( !myLocaleOverrideFlag || myUserTranslation.isEmpty() )
       {
-        translationCode = QLocale().name();
+        translationCode = QStringLiteral( "zh-Hans" );
         //setting the locale/userLocale when the --lang= option is not set will allow third party
         //plugins to always use the same locale as the QGIS, otherwise they can be out of sync
         QgsApplication::settingsLocaleUserLocale->setValue( translationCode );
@@ -1500,8 +1501,10 @@ int main( int argc, char *argv[] )
   }
 
   //set up splash screen
-  QString splashPath( QgsCustomization::instance()->splashPath() );
-  QPixmap pixmap( splashPath + QStringLiteral( "splash.png" ) );
+  const QString splashPath = QgsCustomization::instance()->splashPath();
+  QPixmap pixmap;
+  if ( splashPath != QgsApplication::splashPath() || !pixmap.load( QgsApplication::iconsPath() + QStringLiteral( "pipeline-splash.png" ) ) )
+    pixmap.load( splashPath + QStringLiteral( "splash.png" ) );
 
   if ( QScreen *screen = QGuiApplication::primaryScreen() )
   {

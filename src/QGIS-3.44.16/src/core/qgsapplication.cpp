@@ -555,24 +555,26 @@ void QgsApplication::installTranslators()
     qtTranslationsPath = prefix + qtTranslationsPath.mid( QLibraryInfo::location( QLibraryInfo::PrefixPath ).length() );
 #endif
 
+    // Qt 5 uses a country code for its Simplified Chinese catalogs.
+    const QString qtTranslation = *sTranslation() == QLatin1String( "zh-Hans" ) ? QStringLiteral( "zh_CN" ) : *sTranslation();
     mQtTranslator = std::make_unique<QTranslator>( this );
-    if ( mQtTranslator->load( QStringLiteral( "qt_" ) + *sTranslation(), qtTranslationsPath ) )
+    if ( mQtTranslator->load( QStringLiteral( "qt_" ) + qtTranslation, qtTranslationsPath ) )
     {
       installTranslator( mQtTranslator.get() );
     }
     else
     {
-      QgsDebugMsgLevel( QStringLiteral( "loading of qt translation failed %1/qt_%2" ).arg( qtTranslationsPath, *sTranslation() ), 2 );
+      QgsDebugMsgLevel( QStringLiteral( "loading of qt translation failed %1/qt_%2" ).arg( qtTranslationsPath, qtTranslation ), 2 );
     }
 
     mQtBaseTranslator = std::make_unique<QTranslator>( this );
-    if ( mQtBaseTranslator->load( QStringLiteral( "qtbase_" ) + *sTranslation(), qtTranslationsPath ) )
+    if ( mQtBaseTranslator->load( QStringLiteral( "qtbase_" ) + qtTranslation, qtTranslationsPath ) )
     {
       installTranslator( mQtBaseTranslator.get() );
     }
     else
     {
-      QgsDebugMsgLevel( QStringLiteral( "loading of qtbase translation failed %1/qt_%2" ).arg( qtTranslationsPath, *sTranslation() ), 2 );
+      QgsDebugMsgLevel( QStringLiteral( "loading of qtbase translation failed %1/qtbase_%2" ).arg( qtTranslationsPath, qtTranslation ), 2 );
     }
   }
 }
