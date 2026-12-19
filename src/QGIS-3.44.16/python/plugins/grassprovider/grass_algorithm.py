@@ -66,7 +66,7 @@ from qgis.core import (
     QgsVectorLayer,
     QgsProviderRegistry,
 )
-from qgis.utils import iface
+from qgis.utils import HIDDEN_PLUGIN_UI_ENTRIES, iface
 
 import warnings
 
@@ -215,11 +215,14 @@ class GrassAlgorithm(QgsProcessingAlgorithm):
 
     def flags(self):
         # TODO - maybe it's safe to background thread this?
-        return (
+        flags = (
             super().flags()
             | QgsProcessingAlgorithm.Flag.FlagNoThreading
             | QgsProcessingAlgorithm.Flag.FlagDisplayNameIsLiteral
         )
+        if "grassprovider" in HIDDEN_PLUGIN_UI_ENTRIES:
+            flags |= QgsProcessingAlgorithm.Flag.FlagHideFromToolbox
+        return flags
 
     def tr(self, string, context=""):
         if context == "":

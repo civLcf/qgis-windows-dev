@@ -29,6 +29,7 @@ from qgis.PyQt.QtWidgets import QAction
 from qgis.PyQt.QtGui import QIcon
 
 from qgis.core import Qgis, QgsApplication
+from qgis.utils import HIDDEN_PLUGIN_UI_ENTRIES
 from MetaSearch.dialogs.maindialog import MetaSearchDialog
 from MetaSearch.util import get_help_url, log_message, open_url, StaticContext
 
@@ -54,6 +55,7 @@ class MetaSearchPlugin:
 
         run_icon = QIcon("{}/{}".format(self.context.ppath, "images/MetaSearch.svg"))
         self.action_run = QAction(run_icon, "MetaSearch", self.iface.mainWindow())
+        self.action_run.setObjectName("mActionMetaSearch")
         self.action_run.setWhatsThis(
             QCoreApplication.translate("MetaSearch", "MetaSearch plugin")
         )
@@ -63,12 +65,10 @@ class MetaSearchPlugin:
 
         self.action_run.triggered.connect(self.run)
 
-        self.iface.addWebToolBarIcon(self.action_run)
-        self.iface.addPluginToWebMenu(self.web_menu, self.action_run)
-
         # help
         help_icon = QgsApplication.getThemeIcon("/mActionHelpContents.svg")
         self.action_help = QAction(help_icon, "Help", self.iface.mainWindow())
+        self.action_help.setObjectName("mActionMetaSearchHelp")
         self.action_help.setWhatsThis(
             QCoreApplication.translate("MetaSearch", "MetaSearch plugin help")
         )
@@ -77,7 +77,10 @@ class MetaSearchPlugin:
         )
         self.action_help.triggered.connect(self.help)
 
-        self.iface.addPluginToWebMenu(self.web_menu, self.action_help)
+        if "MetaSearch" not in HIDDEN_PLUGIN_UI_ENTRIES:
+            self.iface.addWebToolBarIcon(self.action_run)
+            self.iface.addPluginToWebMenu(self.web_menu, self.action_run)
+            self.iface.addPluginToWebMenu(self.web_menu, self.action_help)
 
         # prefab the dialog but not open it yet
         self.dialog = MetaSearchDialog(self.iface)
@@ -88,9 +91,10 @@ class MetaSearchPlugin:
         log_message("Unloading plugin", Qgis.MessageLevel.Info)
 
         # remove the plugin menu item and icon
-        self.iface.removePluginWebMenu(self.web_menu, self.action_run)
-        self.iface.removePluginWebMenu(self.web_menu, self.action_help)
-        self.iface.removeWebToolBarIcon(self.action_run)
+        if "MetaSearch" not in HIDDEN_PLUGIN_UI_ENTRIES:
+            self.iface.removePluginWebMenu(self.web_menu, self.action_run)
+            self.iface.removePluginWebMenu(self.web_menu, self.action_help)
+            self.iface.removeWebToolBarIcon(self.action_run)
 
     def run(self):
         """open MetaSearch"""
