@@ -1414,6 +1414,7 @@ QgisApp::QgisApp( QSplashScreen *splash, AppOptions options, const QString &root
   endProfile();
 
   mBrowserModel = new QgsBrowserGuiModel( this );
+  mBrowserModel->setProperty( "allowedBrowserRootProviders", QStringList { QStringLiteral( "PostGIS" ), QStringLiteral( "WMS" ), QStringLiteral( "bookmarks_item" ) } );
   mBrowserWidget = new QgsBrowserDockWidget( tr( "Browser" ), mBrowserModel, this );
   mBrowserWidget->setObjectName( QStringLiteral( "Browser" ) );
   mBrowserWidget->setMessageBar( mInfoBar );

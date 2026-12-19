@@ -822,6 +822,11 @@ void QgsBrowserModel::removeRootItem( QgsDataItem *item )
 
 QgsDataItem *QgsBrowserModel::addProviderRootItem( QgsDataItemProvider *pr )
 {
+  // Apply the model's optional provider filter only when adding top-level items.
+  const QVariant allowedProviders = property( "allowedBrowserRootProviders" );
+  if ( allowedProviders.isValid() && !allowedProviders.toStringList().contains( pr->name() ) )
+    return nullptr;
+
   const Qgis::DataItemProviderCapabilities capabilities = pr->capabilities();
   if ( capabilities == Qgis::DataItemProviderCapabilities( Qgis::DataItemProviderCapability::NoCapabilities ) )
   {
