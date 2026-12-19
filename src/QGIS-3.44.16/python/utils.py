@@ -271,6 +271,9 @@ active_plugins = []
 # list of plugins in plugin directory and home plugin directory
 available_plugins = []
 
+# Plugin package IDs whose entries are hidden in the pipeline desktop UI.
+HIDDEN_PLUGIN_UI_ENTRIES = frozenset({"MetaSearch", "grassprovider"})
+
 # dictionary of plugins providing metadata in a text file (metadata.txt)
 # key = plugin package name, value = config parser instance
 plugins_metadata_parser = {}
